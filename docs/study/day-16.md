@@ -1,10 +1,10 @@
-# Day 16 · 11/18 (수) — Tabs, SafeArea
+# Day 16 — Tabs, SafeArea
 
 ## 오늘의 목표
 
 피드·기록·설정 3탭 구조를 `app/(tabs)/`로 만들고, 헤더가 없는 설정 화면에서 SafeArea로 노치·상태바 영역을 피한다.
 
-## 읽기(15분)
+## 읽기(막힐 때 해당 절만)
 
 1. Tabs 레이아웃: https://docs.expo.dev/router/advanced/tabs/
    - 확인할 사실: `(tabs)` 폴더 안의 `_layout.tsx`가 `Tabs`를 렌더하고, 탭 하나마다 `Tabs.Screen`의 `name`이 같은 폴더의 파일 이름과 일치한다. `title`이 탭 글자가 된다. 루트 Stack에서 `<Stack.Screen name="(tabs)" options={{ headerShown: false }} />`로 Stack 헤더를 숨겨 헤더가 두 겹이 되는 것을 막는다.
@@ -13,7 +13,7 @@
 3. RN `SafeAreaView` 문서: https://reactnative.dev/docs/safeareaview
    - 확인할 사실: RN 0.81에서 `react-native`의 `SafeAreaView`는 deprecated이고 `react-native-safe-area-context`를 쓰라고 한다. import 출처가 어디인지 확인한다.
 
-## 예측(10분)
+## 예측(5분)
 
 1. `app/(tabs)/write.tsx`의 URL은 `/(tabs)/write`인가 `/write`인가? Day 14에서 쓴 `<Link href="/write">`는 그대로 동작하는가?
 
@@ -27,7 +27,7 @@
 
 > 내 예측:
 
-## 만들기(40분)
+## 만들기(60분)
 
 Day 14~15의 라우트를 `(tabs)` 그룹으로 옮겨 3탭을 완성한다. 상세 화면은 탭이 아니라 루트 Stack에 남긴다.
 
@@ -66,26 +66,13 @@ app/post/[id].tsx       Day 15의 상세 (그대로)
 - 예측 1~3과 실제를 비교해 다른 지점을 적는다.
 - 일부러 깨뜨려 보기: 설정 화면의 `SafeAreaView`를 일반 `View`로 바꿔 제목이 상태바와 겹치는 것을 확인하고 되돌린다.
 
-## 이해 점검 질문
+## 점검 질문(10분)
 
 1. `(tabs)` 폴더 이름의 괄호는 무슨 뜻이며, 그 안의 `write.tsx`의 URL은 무엇인가?
 2. 루트 Stack에서 `(tabs)`에 `headerShown: false`를 주는 이유는 무엇인가?
 3. 설정 화면에서 `View`가 아니라 `react-native-safe-area-context`의 `SafeAreaView`를 쓰는 이유는 무엇이며, `edges={['top']}`만 주는 이유는 무엇인가?
 
-<details>
-<summary>정답</summary>
-
-1. 괄호는 URL에 들어가지 않는 라우트 그룹이다. 그래서 `(tabs)/write.tsx`의 URL은 `/write`이고, 그룹 이름이 URL에 없으므로 기존 `Link href="/write"`가 그대로 동작한다. `(tabs)` 폴더 안의 `_layout.tsx`에서 `Tabs`를 쓰면 이 그룹이 탭 구조가 된다.
-2. 탭 화면들이 이미 자기 헤더를 갖고 있는데 루트 Stack도 `(tabs)`를 하나의 화면으로 보고 헤더를 그리면 헤더가 두 겹이 되기 때문이다. 바깥 Stack 헤더를 숨겨 안쪽 Tabs의 헤더만 쓴다.
-3. 헤더를 끄면 상태바·노치 영역을 헤더가 피해 주지 않으므로 직접 안전 영역을 비워야 하고, `SafeAreaView`가 그 크기를 기기에 맞게 padding으로 넣어 준다. RN 기본 `SafeAreaView`는 deprecated다. 하단은 탭바가 이미 안전 영역을 처리하므로 위쪽만 필요해서 `edges={['top']}`로 한정한다.
-
-</details>
-
-## 기록(5분)
-
-배운 것 3줄:
-
-막힌 점:
+정답: `docs/study/answers/day-16.md` (채점 후에만 연다)
 
 ## 커밋 단위 제안
 

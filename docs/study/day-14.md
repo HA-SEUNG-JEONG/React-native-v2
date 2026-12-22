@@ -68,6 +68,8 @@ export default function RootLayout() {
 
 ## 이해 점검 질문
 
+> 3번은 Day 20~21 내용을 묻는 예습형이라 **이연**한다. Day 21 시작 시 다시 출제하고, Day 14 채점에서는 제외한다.
+
 1. `app/profile/index.tsx`, `app/(auth)/login.tsx`, `app/post/[id].tsx`는 각각 어떤 URL이 되는가?
    1. 각각 profile, login, post/2(2는 예시)로 된다.
 2. `Link`가 `<a>`와 달리 자식을 `Text`로 감싸는 이유와, 자식으로 `Pressable`을 쓰고 싶을 때 필요한 prop은 무엇인가?
