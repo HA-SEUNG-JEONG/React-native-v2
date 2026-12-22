@@ -7,7 +7,7 @@
 ## 읽기(15분)
 
 1. URL 파라미터: https://docs.expo.dev/router/reference/url-parameters/
-   - 확인할 사실: `[user].tsx` 같은 파일 이름이 동적 세그먼트이고, `useLocalSearchParams`가 현재 화면의 파라미터를 돌려준다. 파라미터는 항상 문자열이다. `useLocalSearchParams<{ user: string }>()`처럼 제네릭으로 타입을 준다. `useLocalSearchParams`는 현재 화면의 값을, `useGlobalSearchParams`는 주소 전체의 값을 돌려준다.
+   - 확인할 사실: `[user].tsx` 같은 파일 이름이 동적 세그먼트이고, `useLocalSearchParams`가 현재 화면의 파라미터를 돌려준다. 파라미터는 항상 문자열이다. `useLocalSearchParams<{ user: string }>()`처럼 제네릭으로 타입을 준다. `useLocalSearchParams`**는 현재 화면의 값을,** `useGlobalSearchParams`**는 주소 전체의 값을 돌려준다.**
 2. Stack 레이아웃: https://docs.expo.dev/router/advanced/stack/
    - 확인할 사실: `_layout.tsx`의 `<Stack.Screen name="..." options={{...}} />`로 화면별 옵션을 정적으로 정하고, 화면 파일 안에서 `<Stack.Screen options={{ title: ... }} />`를 렌더하면 파라미터에 따라 옵션을 동적으로 정할 수 있다. `title`을 안 주면 화면 이름이 제목이 된다.
 3. 페이지 사이 이동: https://docs.expo.dev/router/basics/navigation/
@@ -17,15 +17,15 @@
 
 1. `/post/3`으로 이동했을 때 `useLocalSearchParams<{ id: string }>()`가 돌려준 `id`를 `typeof`로 찍으면 무엇인가? 그리고 `MOCK_POSTS.find((p) => p.id === id)`는 글을 찾는가?
 
-> 내 예측:
+> 내 예측: string으로 찍히며, 글을 찾지 못함
 
 2. 피드에서 글을 눌러 상세로 갔다가 뒤로 오면, 피드 화면 컴포넌트는 언마운트되었다가 다시 마운트되는가, 계속 살아 있는가?
 
-> 내 예측:
+> 내 예측: 어떤 메소드를 썼냐에 따라 달라진다.
 
 3. 존재하지 않는 `/post/999`로 이동하면 무엇이 보이는가?
 
-> 내 예측:
+> 내 예측: 흰 화면만 뜬다
 
 ## 만들기(40분)
 
@@ -48,17 +48,37 @@ const entry = MOCK_POSTS.find((p) => p.id === Number(id));
 이번 Day의 상세 화면은 `MOCK_POSTS`만 보여 준다. 기록 상세는 Day 45의 `app/log/[id].tsx`가 맡는다.
 
 완료 기준:
-- [ ] `app/post/[id].tsx`가 있고 피드의 글을 누르면 해당 글의 상세가 열린다
-- [ ] 헤더 제목이 글 제목으로 바뀌고 뒤로가기가 동작한다
-- [ ] 없는 id(`/post/999`)에서 "글을 찾을 수 없어요"가 보이고 앱이 죽지 않는다
-- [ ] `id` 비교에서 `Number(id)` 변환이 빠지면 `npm run typecheck`가 잡는 것을 확인했다
-- [ ] `npm run typecheck`와 `npx expo lint`가 오류 0개다
+- [x] `app/post/[id].tsx`가 있고 피드의 글을 누르면 해당 글의 상세가 열린다
+- [x] 헤더 제목이 글 제목으로 바뀌고 뒤로가기가 동작한다
+- [x] 없는 id(`/post/999`)에서 "글을 찾을 수 없어요"가 보이고 앱이 죽지 않는다
+- [x] `id` 비교에서 `Number(id)` 변환이 빠지면 `npm run typecheck`가 잡는 것을 확인했다
+- [x] `npm run typecheck`와 `npx expo lint`가 오류 0개다
 
 ## 검증(10분)
 
 - 시뮬레이터에서 피드의 글 3개를 차례로 눌러 각 상세가 맞는지 본다. 피드 화면 컴포넌트에 임시 `useEffect`로 마운트/언마운트 로그를 찍고 상세로 갔다 돌아올 때 로그가 어떻게 나오는지 본다. 확인 후 로그를 지운다.
 - 예측 1~3과 실제를 비교해 다른 지점을 적는다.
 - 일부러 깨뜨려 보기: `Number(id)`를 빼고 `p.id === id`로 비교한다. `npm run typecheck`가 무엇을 지적하는지, 이 코드가 타입 검사 없이 실행되었다면 어떤 화면이 나왔을지 적는다. 확인 후 되돌린다.
+
+### 깨뜨리기 결과
+
+- `app/post/[id].tsx`의 `find` 비교를 `p.id === id`로 바꾸면 `npm run typecheck`가 `error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.`로 비교 단계에서 차단한다.
+- 타입 검사 없이 실행되면 `3 === "3"`이 거짓이라 모든 글이 `EmptyState`의 "글을 찾을 수 없어요"로 나온다 (타입 검사 결과는 확인 완료, 화면 결과는 `===` 의미론에서 도출).
+- `Number(id)`로 원복 후 `npm run typecheck`, `npx expo lint` 오류 0개 확인.
+
+### 예측 대비 결과
+
+환경: iOS(iPhone 17, iOS 26.4.1)와 Android(Pixel_10_Pro) 시뮬레이터, Expo Go 54.0.x. 두 플랫폼 결과가 같다.
+
+| 예측 | 실제 | 차이 |
+|---|---|---|
+| 1. `id`는 string, `p.id === id`로는 글을 못 찾음 | `typeof` 로그는 미확인. `p.id === id` 비교는 `tsc`가 `TS2367`로 차단하고, `Number(id)` 변환 후 글 1·3의 상세가 정상 표시됨 | 없음 (런타임 `typeof` 출력은 미확인) |
+| 2. 쓴 메소드에 따라 다름 | `router.push`로 상세 이동 후 뒤로 가도 `feed unmount` 로그 없음. `feed mount`는 최초 진입 1회만 출력 | 메소드별 분기가 아니라, 이 Stack 구조에서는 피드가 언마운트되지 않고 아래에 남음 |
+| 3. 흰 화면만 뜸 | `/post/999`에서 `EmptyState`의 "글을 찾을 수 없어요" 표시, 앱 정상 | 흰 화면이 아니라 `[id].tsx`의 `!entry` 분기가 렌더됨 |
+
+- `/post/999` 헤더 제목은 글 제목이 아니라 `_layout.tsx`의 `post/[id]` 정적 옵션 `글`이다. `<Stack.Screen options={{ title: entry.title }} />`가 `entry`가 있는 분기에만 있기 때문이다.
+- 상세 헤더의 뒤로가기 라벨은 iOS에서 이전 화면 제목 "피드", 글 3개 모두 헤더 제목과 본문 일치 확인.
+- 확인 후 임시 마운트/언마운트 로그 `useEffect`와 `useEffect` import는 `app/index.tsx`에서 제거 완료.
 
 ## 이해 점검 질문
 
