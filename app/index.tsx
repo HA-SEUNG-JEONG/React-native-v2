@@ -2,7 +2,7 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { MOCK_POSTS, Post } from "@/data/mock-posts";
 
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useCallback, useState } from "react";
 import { PostCard } from "@/components/PostCard";
 
@@ -29,7 +29,11 @@ export default function FeedScreen() {
     }, 1000);
   };
 
-  const handlePostPress = useCallback((id: number) => console.log(id), []);
+  const handlePostPress = useCallback(
+    (id: number) =>
+      router.push({ pathname: "/post/[id]", params: { id: String(id) } }),
+    [],
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: Post }) => (
